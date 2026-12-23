@@ -1,0 +1,584 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Degen Mono: a font that knows you got liquidated</title>
+  <meta name="description" content="A monospace font that highlights crypto tickers, PnL, 0x addresses and bad decisions in plain text. 37 KB, open source, no highlighter JavaScript.">
+  <meta property="og:title" content="Degen Mono: a font that knows you got liquidated">
+  <meta property="og:description" content="Tickers, PnL, 0x addresses and bad decisions, highlighted by the font file itself.">
+  <meta property="og:type" content="website">
+  <meta name="theme-color" content="#0d131c">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230d131c'/%3E%3Cpath d='M4 16q3-7 6 0t6 0 6 0 6 0' fill='none' stroke='%23ff3b30' stroke-width='3.5' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#specimen">Skip to the specimen</a>
+
+  <header class="top wrap">
+    <a class="wordmark" href="#top">Degen Mono</a>
+    <nav aria-label="Page">
+      <a class="nav-section" href="#poisoning">Addresses</a>
+      <a class="nav-section" href="#syntax">Syntax</a>
+      <a class="nav-section" href="#install">Install</a>
+      <a class="nav-section" href="#how">How it works</a>
+      <a href="https://github.com/edeyow/degen-mono">GitHub</a>
+      <a class="nav-download" href="./DegenMono-Regular.ttf" download>Download</a>
+    </nav>
+  </header>
+
+  <main id="top" class="wrap">
+    <section class="hero" id="hero" data-font="degen" data-cope="off" aria-labelledby="title">
+      <h1 id="title" class="follows-font">A font that knows you got liquidated.</h1>
+      <div class="intro">
+        <p>Degen Mono is a monospace typeface that highlights tickers, PnL, wallet addresses and bad decisions while you type. All of it happens inside a 37&nbsp;KB font file.</p>
+        <p class="quick">Download <a href="./DegenMono-Regular.ttf" download>.ttf</a> or <a href="./DegenMono-Regular.woff2" download>.woff2</a></p>
+      </div>
+
+      <div class="presets" role="group" aria-label="Sample text">
+        <button type="button" data-preset="alpha" aria-pressed="true">Alpha call</button>
+        <button type="button" data-preset="poison" aria-pressed="false">Address poisoning audit</button>
+        <button type="button" data-preset="pnl" aria-pressed="false">PnL trade journal</button>
+        <button type="button" data-preset="mortem" aria-pressed="false">Protocol post-mortem</button>
+        <button type="button" data-preset="sniper" aria-pressed="false">Bot / sniper log</button>
+      </div>
+
+      <div class="screen">
+        <label class="sr-only" for="specimen">Editable specimen. Type anything.</label>
+        <textarea id="specimen" class="follows-font follows-cope" rows="11" spellcheck="false" autocorrect="off" autocapitalize="off" autocomplete="off">gm — aped $SOL at $182, 50x leverage, PnL +$14,200 -> -$19,400 (-98%) liquidated, sending to 0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045
+
+gn if you sold. wagmi if you didn't.
+$HYPE 20x from here, trust me bro (nfa)
+Entry $1,250.50, target $2.4M, stop: none</textarea>
+        <p class="proof"><span>Plain <code>&lt;textarea&gt;</code>, 0 lines of highlighter JS.</span> <span id="proof-count">Click in and type.</span></p>
+      </div>
+
+      <div class="under">
+        <fieldset class="switch">
+          <legend class="sr-only">Font family</legend>
+          <span class="switch-label" aria-hidden="true">font-family:</span>
+          <div class="switch-track">
+            <label><input type="radio" name="font-hero" value="geist"><span>Geist Mono</span></label>
+            <label><input type="radio" name="font-hero" value="degen" checked><span>Degen Mono</span></label>
+          </div>
+        </fieldset>
+        <button type="button" class="button" id="copy-text">Copy raw text</button>
+        <p class="cue" id="cue" hidden>
+          <span id="cue-text">This founder update has seven tells in it.</span>
+          <button type="button" id="cue-button">Turn on cope mode</button>
+        </p>
+      </div>
+
+      <aside class="rail" aria-label="Specimen controls">
+        <fieldset class="palettes">
+          <legend>Palette</legend>
+          <div class="palette-grid">
+            <label><input type="radio" name="theme" value="dark" checked><span class="swatch" data-theme="dark"><span class="live" aria-hidden="true">$SOL -98%</span></span><span class="swatch-name">Dark terminal</span></label>
+            <label><input type="radio" name="theme" value="light"><span class="swatch" data-theme="light"><span class="live" aria-hidden="true">$SOL -98%</span></span><span class="swatch-name">Light paper</span></label>
+            <label><input type="radio" name="theme" value="bloomberg"><span class="swatch" data-theme="bloomberg"><span class="live" aria-hidden="true">$SOL -98%</span></span><span class="swatch-name">Bloomberg amber</span></label>
+            <label><input type="radio" name="theme" value="solana"><span class="swatch" data-theme="solana"><span class="live" aria-hidden="true">$SOL -98%</span></span><span class="swatch-name">Solana neon</span></label>
+          </div>
+        </fieldset>
+
+        <div class="size">
+          <label for="size">Size</label>
+          <input type="range" id="size" min="13" max="30" step="1" value="20">
+          <output id="size-out" for="size">20px</output>
+        </div>
+
+        <div class="cope-panel">
+          <label class="toggle">
+            <input type="checkbox" role="switch" id="cope">
+            <span class="toggle-box" aria-hidden="true"></span>
+            <span>Cope mode</span>
+            <code class="badge">ss01 <span id="cope-state">off</span></code>
+          </label>
+          <table class="cheats">
+            <caption>Same text in both columns. Try copying one.</caption>
+            <thead class="sr-only"><tr><th scope="col">What they say</th><th scope="col">What cope mode shows</th></tr></thead>
+            <tbody>
+              <tr><td>in it for the tech</td><td><span class="live cope" aria-hidden="true">in it for the tech</span><span class="sr-only">bagholder</span></td></tr>
+              <tr><td>community first</td><td><span class="live cope" aria-hidden="true">community first</span><span class="sr-only">exit liquidity</span></td></tr>
+              <tr><td>strategic pivot</td><td><span class="live cope" aria-hidden="true">strategic pivot</span><span class="sr-only">soft rug</span></td></tr>
+              <tr><td>soon</td><td><span class="live cope" aria-hidden="true">soon</span><span class="sr-only">never</span></td></tr>
+              <tr><td>healthy pullback</td><td><span class="live cope" aria-hidden="true">healthy pullback</span><span class="sr-only">slow rug</span></td></tr>
+              <tr><td>taking profits</td><td><span class="live cope" aria-hidden="true">taking profits</span><span class="sr-only">panic selling</span></td></tr>
+              <tr><td>building in silence</td><td><span class="live cope" aria-hidden="true">building in silence</span><span class="sr-only">abandoned repo</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </aside>
+    </section>
+
+    <section id="poisoning" class="block" data-font="degen" data-diff="off" aria-labelledby="poisoning-title">
+      <div class="section-head">
+        <h2 id="poisoning-title">Spot the wrong address</h2>
+        <fieldset class="switch compact">
+          <legend class="sr-only">Font family for this section</legend>
+          <span class="switch-label" aria-hidden="true">font-family:</span>
+          <div class="switch-track">
+            <label><input type="radio" name="font-poison" value="geist"><span>Geist Mono</span></label>
+            <label><input type="radio" name="font-poison" value="degen" checked><span>Degen Mono</span></label>
+          </div>
+        </fieldset>
+      </div>
+      <p class="lede">Address poisoning puts a lookalike in your wallet history and waits for you to copy it. The font brightens the first and last four characters, so a fake that copies only one end stands out in plain text.</p>
+      <dl class="addresses">
+        <div>
+          <dt>Target</dt>
+          <dd class="address-line"><span class="follows-font">0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045</span></dd>
+          <dd class="rule">The address you meant. It starts <code>0xd8dA</code> and ends <code>6045</code>.</dd>
+        </div>
+        <div>
+          <dt>Start copied</dt>
+          <dd class="address-line"><span class="follows-font">0xd8dA1f73C0b58E2a94D67c3B81eF05a2496C7e19</span>
+            <span class="diff" aria-hidden="true">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;^^^^^^^^^^^^^^^^^^^^^^^^^&nbsp;^^^^^^^^^^</span></dd>
+          <dd class="rule">Ends <code>7e19</code>, not <code>6045</code>. The bright tail gives it away.</dd>
+        </div>
+        <div>
+          <dt>End copied</dt>
+          <dd class="address-line"><span class="follows-font">0x9c4B6BF26964aF9D7eEd9e03E53415D37aA96045</span>
+            <span class="diff" aria-hidden="true">&nbsp;&nbsp;^^^^&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span></dd>
+          <dd class="rule">Starts <code>0x9c4B</code>, not <code>0xd8dA</code>. The bright head gives it away.</dd>
+        </div>
+        <div>
+          <dt>Both ends copied</dt>
+          <dd class="address-line"><span class="follows-font">0xd8dA40E9b17C5aF3826Dd90c4b1E7F58a3C26045</span>
+            <span class="diff" aria-hidden="true">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;^^^^^^^^^^^^^^^^^^&nbsp;^^^^^^^^^^^^^&nbsp;&nbsp;&nbsp;&nbsp;</span></dd>
+          <dd class="rule">Both ends match, and the font dims the part that differs. Here it works against you. Read the middle, or use an address book.</dd>
+        </div>
+        <div class="hash-row">
+          <dt>Transaction hash</dt>
+          <dd class="address-line" tabindex="0" role="region" aria-label="Transaction hash, scrollable"><span class="follows-font">0x9f3c41d7e8a05b62c1f49d3e7a86b05c2d1e94f7380ab6c5d2e7f10394a8bc51</span></dd>
+          <dd class="rule">All 66 characters, marked by the same three lookups. They work at any length.</dd>
+        </div>
+      </dl>
+      <label class="toggle diff-toggle">
+        <input type="checkbox" role="switch" id="diff">
+        <span class="toggle-box" aria-hidden="true"></span>
+        <span>Show every character that differs from the target</span>
+      </label>
+    </section>
+
+    <section id="syntax" class="block" data-font="degen" aria-labelledby="syntax-title">
+      <div class="section-head">
+        <h2 id="syntax-title">What it highlights</h2>
+        <fieldset class="switch compact">
+          <legend class="sr-only">Font family for this section</legend>
+          <span class="switch-label" aria-hidden="true">font-family:</span>
+          <div class="switch-track">
+            <label><input type="radio" name="font-syntax" value="geist"><span>Geist Mono</span></label>
+            <label><input type="radio" name="font-syntax" value="degen" checked><span>Degen Mono</span></label>
+          </div>
+        </fieldset>
+      </div>
+      <dl class="syntax">
+        <div>
+          <dt>Tickers</dt>
+          <dd class="sample follows-font">$SOL $HYPE $AI16Z</dd>
+          <dd class="rule">A dollar sign, a capital letter, then any capitals or digits.</dd>
+        </div>
+        <div>
+          <dt>Dollar amounts</dt>
+          <dd class="sample follows-font">$182 $1,250.50 $2.4M</dd>
+          <dd class="rule">Unsigned money, with commas, decimals and k, M or B.</dd>
+        </div>
+        <div>
+          <dt>Gains</dt>
+          <dd class="sample follows-font">+$14,200 +42.5% +12x</dd>
+          <dd class="rule">A plus sign, then dollars, percent or a multiple.</dd>
+        </div>
+        <div>
+          <dt>Losses</dt>
+          <dd class="sample follows-font">-$19,400 -98% (-99.9%)</dd>
+          <dd class="rule">The same with a minus. Brackets stay plain.</dd>
+        </div>
+        <div>
+          <dt>Addresses</dt>
+          <dd class="sample follows-font address">0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045</dd>
+          <dd class="rule">Bright ends, dim middle, on any <code>0x</code> with 12 or more hex characters. It shows you where to look. It doesn't verify anything, and a careful fake can match both ends.</dd>
+        </div>
+        <div>
+          <dt>Danger words</dt>
+          <dd class="sample follows-font"><span>50x leverage</span> <span>all in</span> <span>trust me bro</span></dd>
+          <dd class="rule">26 words and phrases get the spellcheck squiggle, in any case. The line runs through the spaces. Here are all of them.</dd>
+          <dd class="wall"><ul class="follows-font" role="list">
+            <li>1000x</li>
+            <li>125x</li>
+            <li>100x</li>
+            <li>50x</li>
+            <li>20x</li>
+            <li>leverage</li>
+            <li>leveraged</li>
+            <li>perps</li>
+            <li>all in</li>
+            <li>all-in</li>
+            <li>rugged</li>
+            <li>rugpull</li>
+            <li>rug pull</li>
+            <li>liquidated</li>
+            <li>liquidation</li>
+            <li>rekt</li>
+            <li>aping</li>
+            <li>aped</li>
+            <li>fomo</li>
+            <li>fomoed</li>
+            <li>fomoing</li>
+            <li>generational bottom</li>
+            <li>trust me bro</li>
+            <li>safu</li>
+            <li>nfa</li>
+            <li>ngmi</li>
+          </ul></dd>
+        </div>
+        <div>
+          <dt>Greetings</dt>
+          <dd class="sample follows-font">gm gn wagmi lfg</dd>
+          <dd class="rule">Whole words only, in any case.</dd>
+        </div>
+        <div>
+          <dt>Cope mode</dt>
+          <dd class="sample"><span class="follows-font">soon</span> <span aria-hidden="true">→</span> <span class="follows-font cope" aria-hidden="true">soon</span><span class="sr-only">never</span></dd>
+          <dd class="rule">Off by default. Stylistic set <code>ss01</code> translates seven phrases.</dd>
+        </div>
+        <div class="controls-row">
+          <dt>Left alone</dt>
+          <dd class="sample follows-font cope"><span>ERC-20</span> <span>real-time</span> <span>gmail</span> <span>0xdead</span> <span>$Apple</span> <span>sooner</span> <span>2026-12-23</span> <span>sign</span></dd>
+          <dd class="rule">Zero false positives here, with every rule switched on.</dd>
+        </div>
+      </dl>
+    </section>
+
+    <section id="install" class="block" aria-labelledby="install-title">
+      <div class="install-head">
+        <div>
+          <h2 id="install-title">Install it</h2>
+          <p>Free under the SIL Open Font License. Use it in your terminal dashboard, your trading journal or your apology thread.</p>
+        </div>
+        <div class="downloads">
+          <a class="button primary" href="./DegenMono-Regular.ttf" download>Download TTF <span>110 KB, desktop</span></a>
+          <a class="button" href="./DegenMono-Regular.woff2" download>Download WOFF2 <span>37 KB, web</span></a>
+        </div>
+      </div>
+      <div class="tabs" role="tablist" aria-label="Setup guides">
+        <button type="button" role="tab" id="tab-web" aria-controls="panel-web" aria-selected="true">Web / CSS</button>
+        <button type="button" role="tab" id="tab-terminal" aria-controls="panel-terminal" aria-selected="false" tabindex="-1">Terminals and bot logs</button>
+        <button type="button" role="tab" id="tab-editor" aria-controls="panel-editor" aria-selected="false" tabindex="-1">VS Code and Obsidian</button>
+        <button type="button" role="tab" id="tab-browser" aria-controls="panel-browser" aria-selected="false" tabindex="-1">Browser userstyle</button>
+      </div>
+      <div class="panel" role="tabpanel" id="panel-web" aria-labelledby="tab-web">
+          <div class="panel-text">
+            <h3>Any element, any input</h3>
+            <p>Put the font files next to your stylesheet and add the <code>degen</code> class. It works on a <code>&lt;textarea&gt;</code> too; turn off spellcheck there so the browser's own squiggles stay out of the way.</p>
+            <p>This code follows the specimen at the top of the page. Right now that's <strong id="sync-note">Dark terminal, cope mode off</strong>.</p>
+          </div>
+          <div class="snippet">
+            <div class="snippet-bar">
+              <span class="file-name">degen-mono.css</span>
+              <button type="button" class="button small copy">Copy</button>
+            </div>
+            <div class="file" data-file="css">
+              <pre tabindex="0"><code>@font-face {
+  font-family: "Degen Mono";
+  src: url("./DegenMono-Regular.woff2") format("woff2"),
+       url("./DegenMono-Regular.ttf") format("truetype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-palette-values --degen-dark {
+  font-family: "Degen Mono";
+  base-palette: 0;
+}
+@font-palette-values --degen-light {
+  font-family: "Degen Mono";
+  base-palette: 1;
+}
+@font-palette-values --degen-bloomberg {
+  font-family: "Degen Mono";
+  base-palette: 2;
+}
+@font-palette-values --degen-solana {
+  font-family: "Degen Mono";
+  base-palette: 3;
+}
+
+/* Optional: recolor single slots of a palette.
+   0 ticker     1 green          2 red
+   3 addr_edge  4 addr_mid       5 warn_squiggle
+   6 gold       7 usd            8 cope */
+@font-palette-values --degen-custom {
+  font-family: "Degen Mono";
+  base-palette: <span data-sync="index">0</span>;
+  override-colors: 0 #ff7a00, 8 #00c2ff;
+}
+
+.degen {
+  font-family: "Degen Mono", monospace;
+  font-palette: <span data-sync="palette">--degen-dark</span>; /* or --degen-custom */
+  font-variant-ligatures: contextual;
+  font-feature-settings: "calt" 1, "ss01" <span data-sync="cope">0</span>;
+}</code></pre>
+            </div>
+          </div>
+      </div>
+      <div class="panel" role="tabpanel" id="panel-terminal" aria-labelledby="tab-terminal" hidden>
+          <div class="panel-text">
+            <h3>Color a log with no ANSI codes</h3>
+            <p>Your bot prints plain text and the terminal's font does the rest, so <code>bot.log</code> stays clean enough to grep.</p>
+            <pre class="log" tabindex="0" aria-label="Sample log"><span>$ tail -f bot.log</span>
+<span class="live">04:20:09 $BONK +$48,900 filled
+04:21:33 $PEPE 20x leverage on
+04:21:40 $PEPE -94% rugged</span></pre>
+            <p>The settings are checked against each project's docs or source. We've only tested how the font looks in browsers. Terminals use palette 0; the other three need CSS.</p>
+          </div>
+          <div class="snippet">
+            <div class="snippet-bar">
+              <div class="files" role="group" aria-label="App"><button type="button" data-open="windows" aria-pressed="true">Windows Terminal</button><button type="button" data-open="wezterm" aria-pressed="false">WezTerm</button><button type="button" data-open="iterm" aria-pressed="false">iTerm2</button><button type="button" data-open="ghostty" aria-pressed="false">Ghostty</button></div>
+              <button type="button" class="button small copy">Copy</button>
+            </div>
+            <div class="file" data-file="windows">
+              <pre tabindex="0"><code>{
+  "profiles": {
+    "defaults": {
+      "font": {
+        "face": "Degen Mono",
+        "features": { "calt": 1, "ss01": 0 }
+      }
+    }
+  }
+}</code></pre>
+              <p class="file-note">Goes in <code>settings.json</code>. Danger words should come out white whatever your text color is, so pair it with a dark color scheme.</p>
+            </div>
+            <div class="file" data-file="wezterm" hidden>
+              <pre tabindex="0"><code>local wezterm = require "wezterm"
+local config = wezterm.config_builder()
+
+config.font = wezterm.font("Degen Mono")
+config.harfbuzz_features = { "calt=1", "ss01=0" }
+
+return config</code></pre>
+              <p class="file-note">Goes in <code>wezterm.lua</code>. Its FreeType renderer is likely to draw the letters of danger words in black, which disappears on a dark background. The other colors aren't affected.</p>
+            </div>
+            <div class="file" data-file="iterm" hidden>
+              <pre tabindex="0"><code>Settings &gt; Profiles &gt; Text
+
+Font:           Degen Mono
+Use ligatures:  on</code></pre>
+              <p class="file-note">iTerm2 only applies contextual shaping when ligatures are on. We haven't confirmed that it draws the colors.</p>
+            </div>
+            <div class="file" data-file="ghostty" hidden>
+              <pre tabindex="0"><code>font-family = Degen Mono
+font-feature = calt
+font-feature = -ss01</code></pre>
+              <p class="file-note">Goes in the Ghostty <code>config</code> file. Its macOS build doesn't detect this color format yet, so expect the font without the colors. Linux is untested.</p>
+            </div>
+          </div>
+      </div>
+      <div class="panel" role="tabpanel" id="panel-editor" aria-labelledby="tab-editor" hidden>
+          <div class="panel-text">
+            <h3>In your editor and notes</h3>
+            <p>Install the TTF first. Both apps are built on Chromium, the engine behind Chrome, where every rule on this page was tested. We haven't tried the apps themselves.</p>
+            <p>VS Code can't choose a palette, so you get palette 0, made for dark themes. Obsidian can, because it takes CSS.</p>
+          </div>
+          <div class="snippet">
+            <div class="snippet-bar">
+              <div class="files" role="group" aria-label="App"><button type="button" data-open="vscode" aria-pressed="true">VS Code, Cursor</button><button type="button" data-open="obsidian" aria-pressed="false">Obsidian</button></div>
+              <button type="button" class="button small copy">Copy</button>
+            </div>
+            <div class="file" data-file="vscode">
+              <pre tabindex="0"><code>{
+  "editor.fontFamily": "'Degen Mono', monospace",
+  "editor.fontLigatures": "'calt' 1, 'ss01' 0",
+  "terminal.integrated.fontFamily": "'Degen Mono', monospace",
+  "terminal.integrated.fontLigatures.enabled": true
+}</code></pre>
+              <p class="file-note">Goes in <code>settings.json</code>. The built-in terminal keeps ligatures off by default, so it needs the last line. It finds ligatures its own way and may miss some highlights.</p>
+            </div>
+            <div class="file" data-file="obsidian" hidden>
+              <pre tabindex="0"><code>@font-face {
+  font-family: "Degen Mono Local";
+  src: local("Degen Mono Regular"), local("DegenMono-Regular");
+}
+
+@font-palette-values --degen-notes-dark {
+  font-family: "Degen Mono Local";
+  base-palette: 0;
+}
+@font-palette-values --degen-notes-light {
+  font-family: "Degen Mono Local";
+  base-palette: 1;
+}
+
+body { --font-monospace-theme: "Degen Mono Local"; }
+body.theme-dark { font-palette: --degen-notes-dark; }
+body.theme-light { font-palette: --degen-notes-light; }
+
+code, pre, .cm-inline-code, .HyperMD-codeblock {
+  font-variant-ligatures: contextual;
+  font-feature-settings: "calt" 1, "ss01" 0;
+}</code></pre>
+              <p class="file-note">Save it as <code>.obsidian/snippets/degen-mono.css</code>, then turn it on under Appearance. It follows light and dark mode.</p>
+            </div>
+          </div>
+      </div>
+      <div class="panel" role="tabpanel" id="panel-browser" aria-labelledby="tab-browser" hidden>
+          <div class="panel-text">
+            <h3>On sites you already read</h3>
+            <p>Install the TTF first. The style loads your installed copy, because many sites block fonts from other domains.</p>
+            <p>It covers posts on X, messages on Discord, and code and hashes on Etherscan and Solscan. Site markup changes, so a selector may need updating.</p>
+          </div>
+          <div class="snippet">
+            <div class="snippet-bar">
+              <div class="files" role="group" aria-label="App"><button type="button" data-open="stylus" aria-pressed="true">Stylus</button><button type="button" data-open="arc" aria-pressed="false">Arc Boost</button></div>
+              <button type="button" class="button small copy">Copy</button>
+            </div>
+            <div class="file" data-file="stylus">
+              <pre tabindex="0"><code>/* ==UserStyle==
+@name        Degen Mono for crypto sites
+@namespace   github.com/edeyow/degen-mono
+@version     1.0.0
+@description Highlights tickers, PnL and 0x addresses.
+@author      edeyow
+==/UserStyle== */
+
+@-moz-document domain("x.com"), domain("discord.com"),
+               domain("etherscan.io"), domain("solscan.io") {
+  @font-face {
+    font-family: "Degen Mono Local";
+    src: local("Degen Mono Regular"), local("DegenMono-Regular");
+  }
+
+  @font-palette-values --degen-site {
+    font-family: "Degen Mono Local";
+    base-palette: 0; /* 1 on light pages */
+  }
+
+  code, pre,
+  [data-testid="tweetText"],
+  [class*="messageContent"],
+  .hash-tag {
+    font-family: "Degen Mono Local", monospace !important;
+    font-palette: --degen-site;
+    font-variant-ligatures: contextual;
+    font-feature-settings: "calt" 1, "ss01" 0;
+  }
+}</code></pre>
+              <p class="file-note">In Stylus, choose "Write new style" with UserCSS on.</p>
+            </div>
+            <div class="file" data-file="arc" hidden>
+              <pre tabindex="0"><code>@font-face {
+  font-family: "Degen Mono Local";
+  src: local("Degen Mono Regular"), local("DegenMono-Regular");
+}
+
+@font-palette-values --degen-site {
+  font-family: "Degen Mono Local";
+  base-palette: 0; /* 1 on light pages */
+}
+
+code, pre,
+[data-testid="tweetText"],
+[class*="messageContent"],
+.hash-tag {
+  font-family: "Degen Mono Local", monospace !important;
+  font-palette: --degen-site;
+  font-variant-ligatures: contextual;
+  font-feature-settings: "calt" 1, "ss01" 0;
+}</code></pre>
+              <p class="file-note">A Boost belongs to one site, so add this to each site you want.</p>
+            </div>
+          </div>
+      </div>
+    </section>
+
+    <section id="how" class="block how" aria-labelledby="how-title">
+      <h2 id="how-title">How it works</h2>
+
+      <article class="explain">
+        <div class="explain-text">
+          <h3>The font reads the context</h3>
+          <p>OpenType fonts can swap one glyph for another depending on its neighbours. Coding fonts use this for ligatures. Degen Mono chains 60 of these <code>GSUB</code> lookups into a small state machine that recognises a ticker, a loss or an address.</p>
+          <p>The replacement glyphs are colored with <code>COLRv0</code> layers, and the colors sit in a <code>CPAL</code> table with four palettes. The page picks a palette in CSS. The text itself never changes.</p>
+        </div>
+        <dl class="tables">
+          <div><dt><code>calt</code></dt><dd>Finds the patterns. On by default in browsers.</dd></div>
+          <div><dt><code>ss01</code></dt><dd>Cope mode. Opt in.</dd></div>
+          <div><dt><code>COLRv0</code></dt><dd>Stacks colored layers in 289 glyph variants.</dd></div>
+          <div><dt><code>CPAL</code></dt><dd>Four palettes of nine colors each.</dd></div>
+        </dl>
+      </article>
+
+      <article class="explain">
+        <div class="explain-text">
+          <h3>Nothing moves when the color arrives</h3>
+          <p>All 289 colored variants are 600 units wide, the same as the plain letters. Turning <code>calt</code> on causes no layout shift, and the caret lands where it always did.</p>
+          <p>Cope mode is the exception. It swaps whole phrases for shorter or longer ones, so lines with a translation do change length.</p>
+        </div>
+        <figure class="advance">
+          <div class="advance-rows">
+            <span class="off">aped $SOL, down -98%</span>
+            <span class="live" aria-hidden="true">aped $SOL, down -98%</span>
+          </div>
+          <figcaption>The same string with <code>calt</code> off and on. One column per 600-unit advance.</figcaption>
+        </figure>
+      </article>
+
+      <article class="passes-block">
+        <div class="explain-text">
+          <h3>Finding the last four characters</h3>
+          <p>A lookup moves left to right and can't tell how long an address is, so marking its final four characters takes three passes.</p>
+        </div>
+        <ol class="passes">
+          <li>
+            <span class="track" aria-hidden="true"><b>EEEEEE</b><i>····································</i></span>
+            <p><code>addr_start</code> matches <code>0x</code> and four hex characters, but only when eight more follow. Those six become edge glyphs.</p>
+          </li>
+          <li>
+            <span class="track" aria-hidden="true"><b>EEEEEE</b>mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm</span>
+            <p><code>addr_mid_propagate</code> dims any hex character that follows a marked one, so the dimming runs to the end at any length.</p>
+          </li>
+          <li>
+            <span class="track" aria-hidden="true"><b>EEEEEE</b>mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm<b>EEEE</b></span>
+            <p><code>addr_tail_edge</code> skips every dim glyph that still has four dim glyphs after it. The first one that doesn't is fourth from the end, so it and the next three turn bright.</p>
+          </li>
+        </ol>
+        <p class="passes-result"><span class="track live">0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045</span><span>What the font draws. The same three passes handle a 66-character transaction hash.</span></p>
+      </article>
+
+      <article class="squiggle-block">
+        <figure>
+          <div class="squiggle live">rug pull</div>
+          <figcaption class="explain-text">
+            <h3>One squiggle, tiled</h3>
+            <p>The red line is a single glyph called <code>_squiggle</code>, exactly two sine cycles across 600 units. It leaves each cell at the height and slope it entered, so neighbours join without a seam. The space gets one too.</p>
+            <p>The letter on top uses palette index <code>0xFFFF</code>, which means "whatever CSS <code>color</code> is". Flagged words keep your text color on any background.</p>
+          </figcaption>
+        </figure>
+      </article>
+
+      <article class="caveats-block">
+        <h3>Caveats and limits</h3>
+        <dl class="caveats">
+          <div><dt>Line wraps can break a highlight</dt><dd>Chrome and WebKit shape each wrapped line on its own, so a phrase or address split across two lines can lose its marks. The specimen lets long addresses scroll instead.</dd></div>
+          <div><dt>Bright ends aren't verification</dt><dd>The dimming is a visual aid. It can't tell a real address from a fake, and it hides the difference when both ends match. Check the whole address before you send.</dd></div>
+          <div><dt>What you see may not be what you copy</dt><dd>The font never touches your text. Copying gives you the original, even in cope mode, where the words on screen and the line length are different.</dd></div>
+          <div><dt>Apps without color fonts</dt><dd>You get plain Geist Mono letters and no missing-glyph boxes, just without the colors or squiggles.</dd></div>
+          <div><dt>Some apps ignore your text color</dt><dd>Danger words ask for the current text color. Browsers supply it. Some terminals use fixed black or white, which can vanish into the background.</dd></div>
+          <div><dt>Palettes need a modern browser</dt><dd>Switching uses <code>font-palette</code>. Safari and older engines may fall back to palette 0, and so do desktop apps.</dd></div>
+          <div><dt>Only <code>0x</code> addresses</dt><dd>Solana's base58 addresses have no prefix to match on, so they stay plain.</dd></div>
+        </dl>
+      </article>
+    </section>
+  </main>
+
+  <footer class="wrap">
+    <p>Degen Mono is built on <a href="https://github.com/vercel/geist-font">Geist Mono</a> by Vercel and Basement.studio. This page is set in it, at its one weight.</p>
+    <p class="footer-links"><a href="https://github.com/edeyow/degen-mono">GitHub</a> <a href="./OFL.txt">SIL OFL 1.1</a> <span class="live">nfa</span></p>
+  </footer>
+
+  <p class="sr-only" id="announce" role="status"></p>
+</body>
+</html>

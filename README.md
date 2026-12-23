@@ -4,7 +4,8 @@
 
 Built on [Geist Mono](https://vercel.com/font) (SIL OFL 1.1) using pure OpenType `GSUB` chaining contextual substitutions (`calt` + `ss01`), `COLRv0` layered color glyphs, and 4 switchable `CPAL` palettes. Every colored variant preserves the exact `600 / 1000 UPM` monospace advance width — zero layout shift, zero caret drift, works inside a plain `<textarea>`, `tail -f bot.log`, VS Code, Obsidian, or browser userstyles.
 
-- **Live Interactive Studio:** [edeyow.github.io/degen-mono](https://edeyow.github.io/degen-mono/)
+- **Live Crypto Terminal Playground:** [edeyow.github.io/degen-mono](https://edeyow.github.io/degen-mono/)
+- **Chrome Extension (`Alt+Shift+D`):** [edeyow/degen-mono-extension](https://github.com/edeyow/degen-mono-extension) (X, Discord, Etherscan, Solscan)
 - **Direct Downloads:** [DegenMono-Regular.woff2](dist/DegenMono-Regular.woff2) (`37 KB`) · [DegenMono-Regular.ttf](dist/DegenMono-Regular.ttf) (`111 KB`)
 
 ---

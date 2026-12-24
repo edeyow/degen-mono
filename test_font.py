@@ -134,11 +134,11 @@ def run_tests(name: str) -> None:
     # ------------------------------------------------------------------
     # 2. Positive & Negative PnL
     # ------------------------------------------------------------------
-    for g in ("+$12,450", "+84.2%", "+12x", "+$1,250", "+2.5M"):
+    for g in ("+$12,450", "+84.2%", "+12x", "+$1,250", "+2.5M", "+$3.4T"):
         check_roles(hb_font, g, ["green"] * len(g))
 
     # The last two use a real minus sign (U+2212), as TradingView and most charts do
-    for r in ("-$3,200", "-94%", "-$400", "-99.9%", "-87%", "\u221212.5%", "\u2212$19,400"):
+    for r in ("-$3,200", "-94%", "-$400", "-99.9%", "-87%", "-$1.2T", "\u221212.5%", "\u2212$19,400"):
         check_roles(hb_font, r, ["red"] * len(r))
 
     # Inside parens and with trailing punctuation

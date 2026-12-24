@@ -441,7 +441,7 @@ def build_feature_code(cmap: dict[int, str], role_glyphs: dict[str, list[str]]) 
 
     # Convenience combined classes for propagation
     lines.append("@ADDR_ANY = [@ROLE_ADDR_EDGE @ROLE_ADDR_MID];")
-    lines.append("@PNL_UNIT = [percent x X k K m M b B];")
+    lines.append("@PNL_UNIT = [percent x X k K m M b B T];")
     lines.append("@PNL_PROP_PLAIN = [@DIGIT @PNL_UNIT];")
     lines.append("@USD_UNIT = [k K m M b B T];")
     lines.append("@MINUS = [hyphen minus];")
@@ -576,7 +576,7 @@ def build_feature_code(cmap: dict[int, str], role_glyphs: dict[str, list[str]]) 
     lines.append("")
 
     lines.append("lookup pnl_green_propagate {")
-    lines.append("  ignore sub @ROLE_GREEN [x X k K m M b B]' @ALPHA;")
+    lines.append("  ignore sub @ROLE_GREEN [x X k K m M b B T]' @ALPHA;")
     lines.append("  sub @ROLE_GREEN @PNL_PROP_PLAIN' lookup to_green;")
     lines.append("  sub @ROLE_GREEN [period comma]' lookup to_green @DIGIT;")
     lines.append("} pnl_green_propagate;")
@@ -590,7 +590,7 @@ def build_feature_code(cmap: dict[int, str], role_glyphs: dict[str, list[str]]) 
     lines.append("")
 
     lines.append("lookup pnl_red_propagate {")
-    lines.append("  ignore sub @ROLE_RED [x X k K m M b B]' @ALPHA;")
+    lines.append("  ignore sub @ROLE_RED [x X k K m M b B T]' @ALPHA;")
     lines.append("  sub @ROLE_RED @PNL_PROP_PLAIN' lookup to_red;")
     lines.append("  sub @ROLE_RED [period comma]' lookup to_red @DIGIT;")
     lines.append("} pnl_red_propagate;")
@@ -737,7 +737,7 @@ def build_font(family: str, base: tuple[str, str], base_name: str, weight: int, 
     pnl_common = (
         ["dollar"]
         + digits
-        + [char_to_glyph(cmap, c) for c in ".,%xXkKmMbB"]
+        + [char_to_glyph(cmap, c) for c in ".,%xXkKmMbBT"]
     )
     usd_chars = (
         ["dollar"]

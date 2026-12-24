@@ -6,7 +6,7 @@
 
 **[Open the terminal →](https://edeyow.github.io/degen-mono/)** · **[Chrome extension for X, Discord and Etherscan →](https://github.com/edeyow/degen-mono-extension)**
 
-The rules are compiled into the font files, so this works in a plain `<textarea>`, in `tail -f bot.log`, in VS Code or on any website. Your text never changes, and neither does its width: switching the font on doesn't move a single letter.
+The rules are compiled into the font files, so this works in a plain `<textarea>`, in `tail -f bot.log`, in VS Code or on any website. Your text never changes, and a word that lights up keeps its width, so nothing jumps while you type.
 
 | | For | Files |
 | --- | --- | --- |
@@ -27,7 +27,7 @@ The rules are compiled into the font files, so this works in a plain `<textarea>
 
 ### Cope Mode (`ss01`)
 
-Off until you ask for it. It draws what the phrase means and leaves the text alone: "building in silence" reads as **abandoned repo**, "in it for the tech" as **bagholder**, "healthy pullback" as **slow rug**, "community first" as **exit liquidity**, "strategic pivot" as **soft rug**, "taking profits" as **panic selling**, "soon" as **never**.
+Off until you ask for it. It draws what the phrase means, so lines get shorter or longer, and leaves the text alone: "building in silence" reads as **abandoned repo**, "in it for the tech" as **bagholder**, "healthy pullback" as **slow rug**, "community first" as **exit liquidity**, "strategic pivot" as **soft rug**, "taking profits" as **panic selling**, "soon" as **never**.
 
 ### Four palettes
 

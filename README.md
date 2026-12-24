@@ -6,7 +6,7 @@
 
 **[Open the terminal →](https://edeyow.github.io/degen-mono/)** · **[Chrome extension for X, Discord and Etherscan →](https://github.com/edeyow/degen-mono-extension)**
 
-The rules are compiled into the font files, so this works in a plain `<textarea>`, in `tail -f bot.log`, in VS Code or on any website. Your text never changes, and a word that lights up keeps its width, so nothing jumps while you type.
+The rules are compiled into the font files, so this works on any website, even in a plain `<textarea>`, and in terminals and editors that draw color fonts. Your text never changes, and a word that lights up keeps its width, so nothing jumps while you type.
 
 | | For | Files |
 | --- | --- | --- |
@@ -50,8 +50,7 @@ Off until you ask for it. It draws what the phrase means, so lines get shorter o
 
 .degen {
   font-family: "Degen Mono", monospace;
-  font-variant-ligatures: contextual;     /* without this, letter-spacing switches the colors off */
-  font-feature-settings: "calt" 1;        /* add "ss01" 1 for Cope Mode */
+  font-feature-settings: "calt" 1;        /* letter-spacing switches the colors off without this. Add "ss01" 1 for Cope Mode */
   font-palette: --degen-light;            /* leave out for the dark palette */
 }
 ```
@@ -60,12 +59,12 @@ Off until you ask for it. It draws what the phrase means, so lines get shorter o
 
 ### In an app
 
-Install the `.ttf`, pick the font, and switch on ligatures.
+Install the `.ttf`, pick the font, and switch on ligatures. We checked the colors in browsers, not in these apps, and some draw them only in part:
 
-- **Ghostty:** `font-family = Degen Mono`, `font-feature = +calt`
-- **WezTerm:** `config.font = wezterm.font("Degen Mono")`, `config.harfbuzz_features = { "calt=1" }`
-- **Windows Terminal:** `"font": { "face": "Degen Mono", "features": { "calt": 1 } }`
-- **iTerm2:** Settings, Profiles, Text: choose the font and turn on ligatures.
+- **Ghostty:** `font-family = Degen Mono`, `font-feature = +calt`. Plain letters on macOS, which doesn't read this kind of color font.
+- **WezTerm:** `config.font = wezterm.font("Degen Mono")`, `config.harfbuzz_features = { "calt=1" }`. Squiggled words turn black, so they vanish on a dark background.
+- **Windows Terminal:** `"font": { "face": "Degen Mono", "features": { "calt": 1 } }`. Squiggled words are always white, so use a dark color scheme.
+- **iTerm2:** Settings, Profiles, Text: choose the font and turn on ligatures. We don't know yet if it draws the colors.
 - **VS Code, Cursor:** `"editor.fontFamily": "'Degen Mono'"`, `"editor.fontLigatures": "'calt' 1"`
 
 Apps without color fonts draw plain Geist letters.

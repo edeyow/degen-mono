@@ -7,10 +7,17 @@
   font-display: swap;
 }
 
+@font-face { font-family: "Degen Sans"; src: url("./DegenSans-Regular.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Degen Sans"; src: url("./DegenSans-Bold.woff2") format("woff2"); font-weight: 700; font-display: swap; }
+
 @font-palette-values --degen-dark { font-family: "Degen Mono"; base-palette: 0; }
 @font-palette-values --degen-light { font-family: "Degen Mono"; base-palette: 1; }
 @font-palette-values --degen-bloomberg { font-family: "Degen Mono"; base-palette: 2; }
 @font-palette-values --degen-solana { font-family: "Degen Mono"; base-palette: 3; }
+@font-palette-values --degen-dark { font-family: "Degen Sans"; base-palette: 0; }
+@font-palette-values --degen-light { font-family: "Degen Sans"; base-palette: 1; }
+@font-palette-values --degen-bloomberg { font-family: "Degen Sans"; base-palette: 2; }
+@font-palette-values --degen-solana { font-family: "Degen Sans"; base-palette: 3; }
 
 /* Themes. The chrome is neutrals plus one accent; every other color comes from the font.
    data-theme also sits on the palette pills, so each one previews itself.
@@ -341,6 +348,9 @@ kbd { white-space: nowrap; }
 .toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.375rem 0.5rem; padding: 0.375rem 1rem; border-top: 1px solid var(--line); background: var(--bar); font-size: 0.8125rem; }
 .proof { margin-right: auto; color: var(--ink-2); }
 
+/* The feed reads like a feed: Degen Sans, until you ask for Mono */
+.timeline:not(:has(#cut-mono:checked)) :is(.live, .byline) { font-family: "Degen Sans", system-ui, sans-serif; }
+.timeline:not(:has(#cut-mono:checked)) .byline b { font-weight: 700; }
 .composer, .post { display: grid; grid-template-columns: 2.5rem minmax(0, 1fr); column-gap: 0.75rem; padding: 0.75rem 1rem; border-bottom: 1px solid var(--line); }
 .composer { grid-template-columns: 2.5rem minmax(0, 1fr) auto; align-items: center; }
 .composer textarea, .post textarea { field-sizing: content; min-height: 1.5rem; overflow: auto hidden; scrollbar-width: none; font-size: 1rem; line-height: 1.5rem; }
@@ -467,6 +477,10 @@ kbd { white-space: nowrap; }
 .log-sample { padding: 0.75rem 1rem; border: 1px solid var(--line); overflow-x: auto; color: var(--ink); }
 .snippet { min-width: 0; border-left: 1px solid var(--line); }
 .snippet-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.375rem; min-height: 2.75rem; padding: 0.375rem 1rem; border-bottom: 1px solid var(--line); background: var(--bar); font-size: 0.8125rem; }
+.downloads { margin-top: 1rem; border-top: 1px solid var(--line); }
+.downloads div { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 2.5rem; border-bottom: 1px solid var(--line); }
+.downloads dd { display: flex; gap: 0.5rem; }
+.downloads a { display: inline-flex; align-items: center; min-height: 2.5rem; padding-inline: 0.5rem; }
 .files { display: flex; flex-wrap: wrap; gap: 0 1.25rem; }
 .files button { min-height: 2rem; padding: 0; border: 0; background: none; color: var(--ink-2); }
 .files button:hover { color: var(--ink); }
@@ -646,6 +660,7 @@ kbd { white-space: nowrap; }
   .composer { grid-template-columns: 2rem minmax(0, 1fr) auto; }
   .avatar { width: 2rem; height: 2rem; font-size: 0.875rem; }
   .post-body, .post-body.has-note { display: contents; }
+  .has-note .byline { grid-column: auto; }
   .byline { align-self: center; line-height: 1.25rem; }
   .post textarea, .note { grid-column: 1 / -1; }
   .note { margin-top: 0.375rem; }

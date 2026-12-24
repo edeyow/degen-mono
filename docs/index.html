@@ -5,9 +5,21 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Degen Mono: a font that knows you got liquidated</title>
   <meta name="description" content="A monospace font that colors crypto tickers, PnL and 0x addresses, and underlines your bad decisions. 37 KB, open source, no highlighter JavaScript.">
+  <link rel="canonical" href="https://edeyow.github.io/degen-mono/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Degen Mono">
+  <meta property="og:url" content="https://edeyow.github.io/degen-mono/">
   <meta property="og:title" content="Degen Mono: a font that knows you got liquidated">
   <meta property="og:description" content="Tickers, PnL, 0x addresses and bad decisions, highlighted by the font file itself.">
-  <meta property="og:type" content="website">
+  <meta property="og:image" content="https://edeyow.github.io/degen-mono/og-image.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="A post reading: gm. aped $HYPE at $31.40 with 50x leverage, already up +$14,200. The reply an hour later: -$19,400 (-98%). liquidated. gn. Tickers are blue, gains green, losses red, and the bad decisions have a red squiggle.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Degen Mono: a font that knows you got liquidated">
+  <meta name="twitter:description" content="Tickers, PnL, 0x addresses and bad decisions, highlighted by the font file itself.">
+  <meta name="twitter:image" content="https://edeyow.github.io/degen-mono/og-image.png">
   <meta name="theme-color" content="#121a26">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230b1018'/%3E%3Cpath d='M4 16q3-7 6 0t6 0 6 0 6 0' fill='none' stroke='%23ff3b30' stroke-width='3.5' stroke-linecap='round'/%3E%3C/svg%3E">
   <link rel="preload" href="./DegenMono-Regular.woff2" as="font" type="font/woff2" crossorigin>
@@ -37,8 +49,8 @@
       <div class="switches">
         <fieldset class="segment">
           <legend class="sr-only">Font</legend>
-          <label><input type="radio" name="font" value="geist" id="font-geist" data-bind="font"><span>Geist Mono</span></label>
-          <label><input type="radio" name="font" value="degen" id="font-degen" data-bind="font" checked><span>Degen Mono</span></label>
+          <label><input type="radio" name="font" value="geist" id="font-geist" data-bind="font"><span>Plain Geist</span></label>
+          <label><input type="radio" name="font" value="degen" id="font-degen" data-bind="font" checked><span>Degen</span></label>
         </fieldset>
         <label class="switch"><input type="checkbox" role="switch" id="cope" data-bind="cope"><i aria-hidden="true"></i><span>Cope <b>Mode <small>(ss01)</small></b></span></label>
       </div>
@@ -92,8 +104,8 @@
                 <div class="avatar" aria-hidden="true">D</div>
                 <div class="post-body">
                   <p class="byline"><b>Degen Mono</b> <span>@degen_mono</span> <span>Pinned</span></p>
-                  <textarea class="live" rows="4" aria-label="Pinned post by @degen_mono, editable" spellcheck="false" autocorrect="off" autocapitalize="off" autocomplete="off">Degen Mono is a font. It colors $TICKERS, +42.5%, -98% and wallet addresses on its own, and puts a red squiggle under 100x leverage.
-Every post here is a plain textarea. Click one and type.</textarea>
+                  <textarea class="live" rows="4" aria-label="Pinned post by @degen_mono, editable" spellcheck="false" autocorrect="off" autocapitalize="off" autocomplete="off">Degen is a font. It colors $TICKERS, +42.5%, -98% and wallet addresses on its own, and puts a red squiggle under 100x leverage.
+This feed is in Degen Sans, the bot log in Degen Mono. Every post is a plain textarea. Click one and type.</textarea>
                 </div>
               </article>
 
@@ -168,6 +180,11 @@ first lesson soon, lfg</textarea>
 
           <div class="toolbar js-only">
             <p class="proof" id="feed-proof"></p>
+            <fieldset class="segment">
+              <legend class="sr-only">Font for this feed</legend>
+              <label><input type="radio" name="cut" id="cut-sans" checked><span>Sans</span></label>
+              <label><input type="radio" name="cut" id="cut-mono"><span>Mono</span></label>
+            </fieldset>
             <button type="button" class="btn" id="feed-copy">Copy raw text</button>
             <button type="button" class="btn" id="feed-reset">Reset feed</button>
           </div>
@@ -288,8 +305,8 @@ No script reads this box. The font does the coloring.</textarea>
         <div class="dock-controls js-only">
           <fieldset class="segment">
             <legend class="sr-only">Font</legend>
-            <label><input type="radio" name="font-dock" value="geist" data-bind="font"><span>Geist Mono</span></label>
-            <label><input type="radio" name="font-dock" value="degen" data-bind="font" checked><span>Degen Mono</span></label>
+            <label><input type="radio" name="font-dock" value="geist" data-bind="font"><span>Plain Geist</span></label>
+            <label><input type="radio" name="font-dock" value="degen" data-bind="font" checked><span>Degen</span></label>
           </fieldset>
           <label class="switch"><input type="checkbox" role="switch" data-bind="cope"><i aria-hidden="true"></i><span>Cope <b>Mode <small>(ss01)</small></b></span></label>
           <fieldset class="palettes">
@@ -330,7 +347,7 @@ No script reads this box. The font does the coloring.</textarea>
               <p class="tokens live"><span>$420</span> <span>$1,250.50</span> <span>$2.4M</span></p>
               <p class="mx-run">dollar.usd four.usd two.usd zero.usd</p>
             </div>
-            <p class="mx-rule">Unsigned money, with commas, decimals and k, M or B.</p>
+            <p class="mx-rule">Unsigned money, with commas, decimals and k, M, B or T.</p>
             <p class="mx-plain live"><span>US$420</span></p>
           </section>
 
@@ -455,17 +472,18 @@ No script reads this box. The font does the coloring.</textarea>
           <div class="setup-panel is-on" role="tabpanel" id="setup-extension" aria-labelledby="tab-extension">
             <div class="setup-text">
               <h3>Put it on X, Discord and Etherscan</h3>
-              <p>Degen Mono Everywhere switches the font on for any page: X, Discord, Telegram, Etherscan, Solscan, DexScreener. <kbd>Alt+Shift+D</kbd> turns it on and off. The same shortcut works on this page, so try it now.</p>
+              <p>Degen Mono Everywhere switches the font on for any page: X, Discord, Telegram, Etherscan, Solscan, DexScreener. Text goes to Degen Sans, so the site still looks like itself, and code to Degen Mono. <kbd>Alt+Shift+D</kbd> turns it on and off. The same shortcut works on this page, so try it now.</p>
               <ol>
                 <li>Download the .zip and unzip it.</li>
                 <li>Open <code>chrome://extensions</code> and turn on Developer mode.</li>
                 <li>Click Load unpacked and pick the folder.</li>
+                <li>Reload the tabs you already had open.</li>
               </ol>
               <p class="setup-links">
                 <a class="btn primary" href="https://github.com/edeyow/degen-mono-extension">Open the extension repo</a>
                 <a class="btn" href="https://github.com/edeyow/degen-mono-extension/releases/latest/download/degen-mono-extension.zip">Download the .zip</a>
               </p>
-              <p class="small">Needs Chrome 119 or newer. The font is bundled, it makes no network requests, and it never edits the text on a page.</p>
+              <p class="small">Needs Chrome 119 or newer. Chrome will warn that it can read and change every site, because that's what changing the font takes. The fonts are bundled, it makes no network requests, and it never edits the text on a page.</p>
             </div>
             <div class="snippet">
               <div class="snippet-bar">
@@ -536,10 +554,12 @@ code, pre,
               <p>Put the font files next to your stylesheet and add the <code>degen</code> class. On a <code>&lt;textarea&gt;</code>, turn off spellcheck so the browser's own squiggles stay out of the way.</p>
               <p class="js-only">This code follows the palette and Cope switches. Right now that's <strong id="sync-note">Terminal Dark with Cope Mode off</strong>.</p>
               <p><code>override-colors</code> repaints single slots. Keep the lines you want to change and drop the rest.</p>
-              <p class="setup-links">
-                <a class="btn" href="./DegenMono-Regular.woff2" download>Download .woff2</a>
-                <a class="btn" href="./DegenMono-Regular.ttf" download>Download .ttf</a>
-              </p>
+              <p>For feeds and dashboards, swap in <strong>Degen Sans</strong>. It works the same way, comes in Regular and Bold, and its digits line up in columns.</p>
+              <dl class="downloads">
+                <div><dt>Degen Mono</dt><dd><a href="./DegenMono-Regular.woff2" download aria-label="Degen Mono .woff2, 37 KB">.woff2</a> <a href="./DegenMono-Regular.ttf" download aria-label="Degen Mono .ttf, 111 KB">.ttf</a></dd></div>
+                <div><dt>Degen Sans</dt><dd><a href="./DegenSans-Regular.woff2" download aria-label="Degen Sans .woff2, 43 KB">.woff2</a> <a href="./DegenSans-Regular.ttf" download aria-label="Degen Sans .ttf, 128 KB">.ttf</a></dd></div>
+                <div><dt>Degen Sans Bold</dt><dd><a href="./DegenSans-Bold.woff2" download aria-label="Degen Sans Bold .woff2, 44 KB">.woff2</a> <a href="./DegenSans-Bold.ttf" download aria-label="Degen Sans Bold .ttf, 128 KB">.ttf</a></dd></div>
+              </dl>
             </div>
             <div class="snippet">
               <div class="snippet-bar">
@@ -734,7 +754,7 @@ code, pre, .cm-inline-code, .HyperMD-codeblock {
             </ol>
             <ol data-sample="loss">
               <li><h4>pnl_red_start <small>lookup 24</small></h4>
-                <p>Matches a minus, an optional dollar sign and a digit. A letter or digit before the minus blocks it, so ERC-20 and dates stay plain.</p></li>
+                <p>Matches a hyphen or a real minus sign, an optional dollar sign and a digit. A letter or digit before the minus blocks it, so ERC-20 and dates stay plain.</p></li>
               <li><h4>pnl_red_propagate <small>lookup 25</small></h4>
                 <p>Digits and units join in. A comma or point only joins when a digit follows, so a full stop stays plain.</p></li>
             </ol>
@@ -744,7 +764,7 @@ code, pre, .cm-inline-code, .HyperMD-codeblock {
         <div class="hood-pair">
           <section>
             <h3>Nothing moves</h3>
-            <p>Every colored glyph is 600 units wide, the same as the plain one it replaces. Switching <code>calt</code> on can't shift a line or drop your caret in the wrong place.</p>
+            <p>Every colored glyph is 600 units wide, the same as the plain one it replaces. In Degen Sans, where the letters all have their own widths, each colored one copies its letter's width and kerning. Switching <code>calt</code> on can't shift a line or drop your caret in the wrong place.</p>
             <div class="ruled" tabindex="0" role="region" aria-label="The same string with calt off and on">
               <p class="ruler" aria-hidden="true"><span>0</span><span>3000</span><span>6000</span><span>9000</span><span>12000 units</span></p>
               <p class="cells"><span id="width-off">aped $SOL, down -98%</span></p>
@@ -760,7 +780,7 @@ code, pre, .cm-inline-code, .HyperMD-codeblock {
 
           <section>
             <h3>One squiggle, tiled</h3>
-            <p>The red line is a single glyph called <code>_squiggle</code>: two sine cycles across 600 units. It leaves each cell at the height and slope it came in, so neighbors join without a seam.</p>
+            <p>The red line is a single glyph called <code>_squiggle</code>: two sine cycles across 600 units. It leaves each cell at the height and slope it came in, so neighbors join without a seam. Degen Sans has one for every letter width.</p>
             <div class="layers" id="layers">
               <figure>
                 <div class="glyphs"><svg viewBox="0 -1005 2400 1300" aria-hidden="true"><defs><path id="sq" d="M-15 184L-2 174L11 165L25 156L40 149L56 144L73 142L90 143L106 148L121 154L136 163L149 172L162 182L175 191L186 199L197 206L207 210L216 213L225 214L233 213L242 211L252 206L263 200L274 192L287 182L300 173L313 163L327 155L343 148L359 144L376 142L392 144L409 149L424 156L438 164L451 174L464 183L476 192L488 200L499 207L509 211L518 213L526 214L534 213L544 210L554 205L565 198L576 190L589 181L615 216L602 226L589 235L575 244L560 251L544 256L527 258L510 257L494 252L479 246L464 237L451 228L438 218L425 209L414 201L403 194L393 190L384 187L375 186L367 187L358 189L348 194L337 200L326 208L313 218L300 227L287 237L273 245L257 252L241 256L224 258L208 256L191 251L176 244L162 236L149 226L136 217L124 208L112 200L101 193L91 189L82 187L74 186L66 187L56 190L46 195L35 202L24 210L11 219Z"/></defs><use href="#sq"/><use href="#sq" x="600"/><use href="#sq" x="1200"/><use href="#sq" x="1800"/></svg></div>
@@ -787,7 +807,7 @@ code, pre, .cm-inline-code, .HyperMD-codeblock {
             <div><dt>Line wraps can break a highlight</dt><dd>Browsers shape each wrapped line on its own. An address or phrase split across two lines loses its marks, so the boxes on this page scroll long addresses instead of wrapping them.</dd></div>
             <div><dt>Bright ends aren't proof</dt><dd>Someone can grind out an address that matches both ends of yours. That's eight hex characters, about 4.3 billion tries, and a GPU can do it. Check the whole address before you send.</dd></div>
             <div><dt>It's only paint</dt><dd>The font never touches your text or your clipboard. With Cope Mode on you read never and copy soon.</dd></div>
-            <div><dt>Apps without color fonts</dt><dd>You get plain Geist Mono letters. No boxes and no stray squiggles, just no color.</dd></div>
+            <div><dt>Apps without color fonts</dt><dd>You get plain Geist letters. No boxes and no stray squiggles, just no color.</dd></div>
             <div><dt>Palettes need CSS</dt><dd>Switching uses <code>font-palette</code>, listed from Chrome 101, Firefox 107 and Safari 15.4. We've checked it in Chrome and Firefox. Anything without it, desktop apps included, gets palette 0.</dd></div>
             <div><dt>Only 0x addresses</dt><dd>Solana's base58 addresses have no prefix to match on, so they stay plain.</dd></div>
           </dl>

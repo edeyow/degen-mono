@@ -5,36 +5,39 @@ that automatically syntax-highlights crypto tickers, PnL figures, EVM 0x address
 anti-poisoning head/tail highlighting and dimmed middle), red squiggle warnings on degen
 danger words, golden CT greetings, and optional CT Cope Mode translations (ss01).
 
+It builds two families from the same rules:
+  Degen Mono  on Geist Mono, for terminals, logs and code
+  Degen Sans  on Geist, Regular and Bold, for X, Discord and dashboards
+
 Usage:
     uv run --with fonttools --with brotli --with uharfbuzz python build.py
 """
 
 from __future__ import annotations
 
+import copy
+import io
 import math
 import shutil
 import urllib.request
+from collections import defaultdict
 from pathlib import Path
 
 from fontTools.colorLib.builder import buildCOLR, buildCPAL
 from fontTools.feaLib.builder import addOpenTypeFeaturesFromString
+from fontTools.merge import layout  # noqa: F401  (adds mapLookups to the GSUB tables)
 from fontTools.ttLib import TTFont, newTable
 from fontTools.ttLib.tables._g_l_y_f import Glyph, GlyphComponent, GlyphCoordinates
 from fontTools.varLib.instancer import instantiateVariableFont
 
 ROOT = Path(__file__).resolve().parent
-BASE_FONT_LOCAL = ROOT.parent / "_base-fonts" / "GeistMono-Variable.ttf"
-BASE_OFL_LOCAL = ROOT.parent / "_base-fonts" / "GeistMono-OFL.txt"
-BASE_FONT_CACHE = ROOT / ".cache" / "GeistMono-Variable.ttf"
-BASE_OFL_CACHE = ROOT / ".cache" / "GeistMono-OFL.txt"
+SHARED_BASE_DIR = ROOT.parent / "_base-fonts"
+LOCAL_CACHE_DIR = ROOT / ".cache"
 
-BASE_FONT_URL = (
-    "https://raw.githubusercontent.com/google/fonts/main/ofl/geistmono/"
-    "GeistMono%5Bwght%5D.ttf"
-)
-BASE_OFL_URL = (
-    "https://raw.githubusercontent.com/google/fonts/main/ofl/geistmono/OFL.txt"
-)
+GOOGLE_FONTS = "https://raw.githubusercontent.com/google/fonts/main/ofl/"
+GEIST_MONO = ("GeistMono-Variable.ttf", GOOGLE_FONTS + "geistmono/GeistMono%5Bwght%5D.ttf")
+GEIST = ("Geist-Variable.ttf", GOOGLE_FONTS + "geist/Geist%5Bwght%5D.ttf")
+OFL = ("GeistMono-OFL.txt", GOOGLE_FONTS + "geistmono/OFL.txt")
 
 DIST_DIR = ROOT / "dist"
 DOCS_DIR = ROOT / "docs"
@@ -176,27 +179,17 @@ COPE_PHRASES: list[tuple[str, str, str]] = [
 ]
 
 
-def ensure_base_assets() -> tuple[Path, Path]:
-    """Locate local _base-fonts assets or download from Google Fonts GitHub raw."""
-    if BASE_FONT_LOCAL.exists():
-        font_path = BASE_FONT_LOCAL
-    else:
-        BASE_FONT_CACHE.parent.mkdir(parents=True, exist_ok=True)
-        if not BASE_FONT_CACHE.exists():
-            print(f"Downloading base font from {BASE_FONT_URL} ...")
-            urllib.request.urlretrieve(BASE_FONT_URL, BASE_FONT_CACHE)
-        font_path = BASE_FONT_CACHE
-
-    if BASE_OFL_LOCAL.exists():
-        ofl_path = BASE_OFL_LOCAL
-    else:
-        BASE_OFL_CACHE.parent.mkdir(parents=True, exist_ok=True)
-        if not BASE_OFL_CACHE.exists():
-            print(f"Downloading OFL license from {BASE_OFL_URL} ...")
-            urllib.request.urlretrieve(BASE_OFL_URL, BASE_OFL_CACHE)
-        ofl_path = BASE_OFL_CACHE
-
-    return font_path, ofl_path
+def fetch(name: str, url: str) -> Path:
+    """Use the shared copy next to this repo if there is one, or download it once."""
+    shared = SHARED_BASE_DIR / name
+    if shared.exists():
+        return shared
+    cached = LOCAL_CACHE_DIR / name
+    if not cached.exists():
+        LOCAL_CACHE_DIR.mkdir(parents=True, exist_ok=True)
+        print(f"Downloading {url} ...")
+        urllib.request.urlretrieve(url, cached)
+    return cached
 
 
 def make_squiggle_glyph(
@@ -277,8 +270,8 @@ def make_empty_glyph() -> Glyph:
     return g
 
 
-def update_name_table(font: TTFont) -> None:
-    """Set clean Degen Mono identity metadata while preserving SIL OFL attribution."""
+def update_name_table(font: TTFont, family: str, style: str, base: str) -> None:
+    """Set clean identity metadata while preserving SIL OFL attribution."""
     name_table = font["name"]
     # Remove stale Geist Mono stylistic/axis names (IDs 16, 17, 25, >= 256)
     name_table.names = [
@@ -287,18 +280,19 @@ def update_name_table(font: TTFont) -> None:
         if rec.nameID < 256 and rec.nameID not in (16, 17, 25)
     ]
 
+    postscript = f"{family.replace(' ', '')}-{style}"
     entries = {
         0: (
             "Copyright 2024 The Geist Project Authors; "
-            "Degen Mono modifications Copyright 2026 edeyow (SIL OFL 1.1)"
+            f"{family} modifications Copyright 2026 edeyow (SIL OFL 1.1)"
         ),
-        1: "Degen Mono",
-        2: "Regular",
-        3: "1.000;DEGN;DegenMono-Regular",
-        4: "Degen Mono Regular",
+        1: family,
+        2: style,
+        3: f"1.000;DEGN;{postscript}",
+        4: f"{family} {style}",
         5: "Version 1.000",
-        6: "DegenMono-Regular",
-        8: "edeyow (based on Geist Mono by Vercel / Basement.studio)",
+        6: postscript,
+        8: f"edeyow (based on {base} by Vercel / Basement.studio)",
         9: "edeyow",
         11: "https://github.com/edeyow/degen-mono",
         12: "https://github.com/edeyow/degen-mono",
@@ -312,6 +306,98 @@ def update_name_table(font: TTFont) -> None:
     for name_id, value in entries.items():
         name_table.setName(value, name_id, 3, 1, 0x409)
         name_table.setName(value, name_id, 1, 0, 0)
+
+    # Regular and Bold are a linked pair, so apps offer them as one family with a bold button.
+    if style == "Bold":
+        font["OS/2"].fsSelection = font["OS/2"].fsSelection & ~0b1000000 | 0b0100000
+        font["head"].macStyle |= 1
+
+
+# ---------------------------------------------------------------------------
+# Degen Sans: Geist's letters all have their own width and kerning. The colored
+# twins copy both, so a line never moves when the highlighting switches on.
+# ---------------------------------------------------------------------------
+def use_tabular_digits(font: TTFont) -> None:
+    """Point 0-9 at Geist's tabular figures, so prices line up in a column like they do in Mono."""
+    gsub = font["GSUB"].table
+    tabular: dict[str, str] = {}
+    for record in gsub.FeatureList.FeatureRecord:
+        if record.FeatureTag == "tnum":
+            for index in record.Feature.LookupListIndex:
+                for sub in gsub.LookupList.Lookup[index].SubTable:
+                    tabular.update(getattr(sub, "ExtSubTable", sub).mapping)
+
+    cmap = font.getBestCmap()
+    digits = {ord(ch): tabular[cmap[ord(ch)]] for ch in "0123456789"}
+    for table in font["cmap"].tables:
+        if table.isUnicode():
+            table.cmap.update(digits)
+
+
+def copy_kerning(font: TTFont, twins: dict[str, str]) -> None:
+    """Kern each added glyph exactly like the Geist glyph it stands in for (`twins`: added -> Geist)."""
+    glyph_id = font.getReverseGlyphMap()
+    twins_of: dict[str, list[str]] = defaultdict(list)
+    for twin in sorted(twins, key=glyph_id.__getitem__):
+        twins_of[twins[twin]].append(twin)
+
+    for lookup in font["GPOS"].table.LookupList.Lookup:
+        for sub in lookup.SubTable:
+            sub = getattr(sub, "ExtSubTable", sub)
+            if sub.LookupType != 2:
+                continue
+            firsts = list(sub.Coverage.glyphs)
+            added = sorted((t for g in firsts for t in twins_of.get(g, ())), key=glyph_id.__getitem__)
+
+            if sub.Format == 1:
+                for pairs in sub.PairSet:
+                    for record in list(pairs.PairValueRecord):
+                        for twin in twins_of.get(record.SecondGlyph, ()):
+                            extra = copy.copy(record)
+                            extra.SecondGlyph = twin
+                            pairs.PairValueRecord.append(extra)
+                    pairs.PairValueRecord.sort(key=lambda r: glyph_id[r.SecondGlyph])
+                    pairs.PairValueCount = len(pairs.PairValueRecord)
+                row = dict(zip(firsts, sub.PairSet))
+                sub.PairSet += [row[twins[t]] for t in added]
+                sub.PairSetCount = len(sub.PairSet)
+            else:
+                for classes in (sub.ClassDef1.classDefs, sub.ClassDef2.classDefs):
+                    classes.update({t: classes[g] for g in list(classes) for t in twins_of.get(g, ())})
+            sub.Coverage.glyphs = firsts + added
+
+
+def merge_gsub(font: TTFont, geist_gsub) -> None:
+    """
+    Put the highlighting lookups ahead of Geist's own and keep Geist's features (accents,
+    localized forms, fractions), except the ligatures: "tt" and "ff" are narrower as one glyph,
+    so coloring "bottom" or 0xff... would nudge the rest of the line.
+    """
+    ours, geist = font["GSUB"].table, geist_gsub.table
+
+    shift = {i: i + len(ours.LookupList.Lookup) for i in range(len(geist.LookupList.Lookup))}
+    geist.LookupList.mapLookups(shift)
+    geist.FeatureList.mapLookups(shift)
+    geist.LookupList.Lookup = ours.LookupList.Lookup + geist.LookupList.Lookup
+    geist.LookupList.LookupCount = len(geist.LookupList.Lookup)
+
+    # Our ss01 replaces Geist's. Records must be sorted by tag, so remember where each came from.
+    added = ours.FeatureList.FeatureRecord
+    dropped = {record.FeatureTag for record in added} | {"liga"}
+    kept = [(r, i) for i, r in enumerate(geist.FeatureList.FeatureRecord) if r.FeatureTag not in dropped]
+    merged = sorted(kept + [(r, None) for r in added], key=lambda item: item[0].FeatureTag)
+    moved = {old: new for new, (_, old) in enumerate(merged) if old is not None}
+    new_ones = [new for new, (_, old) in enumerate(merged) if old is None]
+    geist.FeatureList.FeatureRecord = [record for record, _ in merged]
+    geist.FeatureList.FeatureCount = len(merged)
+
+    for script in geist.ScriptList.ScriptRecord:
+        for langsys in [script.Script.DefaultLangSys, *(r.LangSys for r in script.Script.LangSysRecord)]:
+            if langsys is not None:
+                langsys.FeatureIndex = sorted([moved[i] for i in langsys.FeatureIndex if i in moved] + new_ones)
+                langsys.FeatureCount = len(langsys.FeatureIndex)
+
+    font["GSUB"] = geist_gsub
 
 
 def char_to_glyph(cmap: dict[int, str], ch: str) -> str:
@@ -357,7 +443,8 @@ def build_feature_code(cmap: dict[int, str], role_glyphs: dict[str, list[str]]) 
     lines.append("@ADDR_ANY = [@ROLE_ADDR_EDGE @ROLE_ADDR_MID];")
     lines.append("@PNL_UNIT = [percent x X k K m M b B];")
     lines.append("@PNL_PROP_PLAIN = [@DIGIT @PNL_UNIT];")
-    lines.append("@USD_UNIT = [k K m M b B];")
+    lines.append("@USD_UNIT = [k K m M b B T];")
+    lines.append("@MINUS = [hyphen minus];")
     lines.append("@USD_PROP_PLAIN = [@DIGIT @USD_UNIT];")
     lines.append("@TICKER_PROP_PLAIN = [@UPPER @DIGIT];")
     lines.append("")
@@ -450,9 +537,10 @@ def build_feature_code(cmap: dict[int, str], role_glyphs: dict[str, list[str]]) 
 
     # 1. EVM Addresses
     lines.append("lookup addr_start {")
-    lines.append("  ignore sub @WORD zero' x;")
+    zero = char_to_glyph(cmap, "0")
+    lines.append(f"  ignore sub @WORD {zero}' x;")
     lines.append(
-        "  sub zero' lookup to_addr_edge "
+        f"  sub {zero}' lookup to_addr_edge "
         "x' lookup to_addr_edge "
         "@HEX' lookup to_addr_edge "
         "@HEX' lookup to_addr_edge "
@@ -495,9 +583,9 @@ def build_feature_code(cmap: dict[int, str], role_glyphs: dict[str, list[str]]) 
     lines.append("")
 
     lines.append("lookup pnl_red_start {")
-    lines.append("  ignore sub @WORD hyphen';")
-    lines.append("  sub hyphen' lookup to_red dollar' lookup to_red @DIGIT;")
-    lines.append("  sub hyphen' lookup to_red @DIGIT;")
+    lines.append("  ignore sub @WORD @MINUS';")
+    lines.append("  sub @MINUS' lookup to_red dollar' lookup to_red @DIGIT;")
+    lines.append("  sub @MINUS' lookup to_red @DIGIT;")
     lines.append("} pnl_red_start;")
     lines.append("")
 
@@ -602,26 +690,43 @@ def build_feature_code(cmap: dict[int, str], role_glyphs: dict[str, list[str]]) 
     return "\n".join(lines)
 
 
-def build() -> None:
-    base_font_path, base_ofl_path = ensure_base_assets()
-    print(f"Loading base font: {base_font_path}")
-    font = TTFont(str(base_font_path))
+def same_font(a: TTFont, b: TTFont) -> bool:
+    """True if nothing but the build timestamp differs."""
+    for font in (a, b):
+        font["head"].modified = font["head"].checkSumAdjustment = 0
+    return set(a.keys()) == set(b.keys()) and all(a.getTableData(t) == b.getTableData(t) for t in a.keys() if t != "GlyphOrder")
 
-    # 1. Instantiate static Regular (wght=400)
-    print("Instantiating static Regular (wght=400) ...")
-    font = instantiateVariableFont(font, {"wght": 400})
+
+def export(font: TTFont, name: str) -> None:
+    """Write dist/ and docs/, leaving files alone that would only get a new timestamp."""
+    DIST_DIR.mkdir(parents=True, exist_ok=True)
+    DOCS_DIR.mkdir(parents=True, exist_ok=True)
+    for flavor, suffix in ((None, "ttf"), ("woff2", "woff2")):
+        out = DIST_DIR / f"{name}.{suffix}"
+        font.flavor = flavor
+        data = io.BytesIO()
+        font.save(data)
+        unchanged = out.exists() and same_font(TTFont(out), TTFont(io.BytesIO(data.getvalue())))
+        if not unchanged:
+            out.write_bytes(data.getvalue())
+        shutil.copy2(out, DOCS_DIR / out.name)
+        print(f"{'Unchanged' if unchanged else 'Wrote'} {out.name} ({out.stat().st_size:,} bytes)")
+
+
+def build_font(family: str, base: tuple[str, str], base_name: str, weight: int, style: str) -> None:
+    sans = family == "Degen Sans"
+    font = instantiateVariableFont(TTFont(fetch(*base)), {"wght": weight})
 
     # Clean out STAT table if present (single static weight font)
     if "STAT" in font:
         del font["STAT"]
+    if sans:
+        use_tabular_digits(font)
 
     cmap = font.getBestCmap()
     glyf = font["glyf"]
     hmtx = font["hmtx"]
     glyph_order = list(font.getGlyphOrder())
-
-    # Verify monospace width
-    assert hmtx["A"][0] == ADVANCE_WIDTH, f"Expected width {ADVANCE_WIDTH}, got {hmtx['A'][0]}"
 
     # 2. Define which base glyphs receive each semantic role
     upper = [char_to_glyph(cmap, c) for c in "ABCDEFGHIJKLMNOPQRSTUVWXYZ"]
@@ -637,13 +742,13 @@ def build() -> None:
     usd_chars = (
         ["dollar"]
         + digits
-        + [char_to_glyph(cmap, c) for c in ".,kKmMbB"]
+        + [char_to_glyph(cmap, c) for c in ".,kKmMbBT"]
     )
 
     role_glyphs: dict[str, list[str]] = {
         "ticker": ["dollar"] + upper + digits,
         "green": ["plus"] + pnl_common,
-        "red": ["hyphen"] + pnl_common,
+        "red": ["hyphen", "minus"] + pnl_common,
         "addr_edge": ["x"] + hex_chars,
         "addr_mid": list(hex_chars),
         "warn": upper + lower + digits + ["space", "hyphen"],
@@ -664,16 +769,28 @@ def build() -> None:
         "cope": COLOR_COPE,
     }
 
-    # 3. Add the seamless sine-wave red squiggle glyph
-    squiggle_name = "_squiggle"
-    glyf[squiggle_name] = make_squiggle_glyph()
-    hmtx[squiggle_name] = (ADVANCE_WIDTH, 0)
-    glyph_order.append(squiggle_name)
+    # 3. Add the seamless sine-wave red squiggle glyph. In Sans that takes one per letter width,
+    #    each with a whole number of waves, so the line runs on from letter to letter.
+    new_base_glyphs: list[str] = []
+    new_lig_glyphs: list[str] = []
+
+    def squiggle(width: int) -> str:
+        name = "_squiggle" if width == ADVANCE_WIDTH else f"_squiggle.{width}"
+        if name not in new_base_glyphs:
+            waves = max(1, round(width / 300))
+            # Kerning can pull Sans letters a little apart, so those waves reach further over the edge
+            glyf[name] = make_squiggle_glyph(width, waves, overlap=20.0 if sans else 2.0)
+            hmtx[name] = (width, 0)
+            glyph_order.append(name)
+            new_base_glyphs.append(name)
+        return name
+
+    if not sans:
+        squiggle(ADVANCE_WIDTH)
 
     # 4. Add colored variant glyphs & build COLRv0 layer map
     color_layers: dict[str, list[tuple[str, int]]] = {}
-    new_base_glyphs: list[str] = [squiggle_name]
-    new_lig_glyphs: list[str] = []
+    twins: dict[str, str] = {}
 
     for role, base_list in role_glyphs.items():
         for base_g in base_list:
@@ -681,16 +798,18 @@ def build() -> None:
             if vname in glyf:
                 continue
 
+            twins[vname] = base_g
             if role == "warn":
+                wave = squiggle(hmtx[base_g][0])
                 if base_g == "space":
                     glyf[vname] = make_empty_glyph()
-                    hmtx[vname] = (ADVANCE_WIDTH, 0)
-                    color_layers[vname] = [(squiggle_name, COLOR_WARN_SQUIGGLE)]
+                    hmtx[vname] = (hmtx[base_g][0], 0)
+                    color_layers[vname] = [(wave, COLOR_WARN_SQUIGGLE)]
                 else:
                     glyf[vname] = make_component_glyph(base_g, glyf)
                     hmtx[vname] = hmtx[base_g]
                     color_layers[vname] = [
-                        (squiggle_name, COLOR_WARN_SQUIGGLE),
+                        (wave, COLOR_WARN_SQUIGGLE),
                         (base_g, COLOR_FOREGROUND),
                     ]
             elif role == "cope_lc":
@@ -724,45 +843,31 @@ def build() -> None:
             class_defs[gname] = 2  # Ligature glyph
 
     # 6. Update name / OS/2 metadata BEFORE compiling FEA (so ss01 featureNames stays clean)
-    update_name_table(font)
+    update_name_table(font, family, style, base_name)
     font["OS/2"].achVendID = "DEGN"
-    font["post"].isFixedPitch = 1
+    font["post"].isFixedPitch = 0 if sans else 1
 
     # 7. Compile and attach GSUB features (replaces Geist Mono's GSUB cleanly; preserves GPOS)
-    fea_code = build_feature_code(cmap, role_glyphs)
-    print(f"Compiling OpenType GSUB features ({len(fea_code.splitlines())} lines) ...")
-    addOpenTypeFeaturesFromString(font, fea_code, tables=["GSUB"])
+    base_gsub = copy.deepcopy(font["GSUB"])
+    addOpenTypeFeaturesFromString(font, build_feature_code(cmap, role_glyphs), tables=["GSUB"])
+    if sans:
+        merge_gsub(font, base_gsub)
+        copy_kerning(font, twins)
 
     # 8. Build COLRv0 and CPAL multi-palette tables
     palettes = [[hex_rgba(c) for c in colors] for _, colors in PALETTES_HEX]
     font["CPAL"] = buildCPAL(palettes)
     font["COLR"] = buildCOLR(color_layers, version=0)
 
-    # 9. Save TTF and WOFF2 into dist/ and docs/, and copy OFL.txt
-    DIST_DIR.mkdir(parents=True, exist_ok=True)
-    DOCS_DIR.mkdir(parents=True, exist_ok=True)
+    export(font, f"{family.replace(' ', '')}-{style}")
 
-    ttf_path = DIST_DIR / "DegenMono-Regular.ttf"
-    woff2_path = DIST_DIR / "DegenMono-Regular.woff2"
 
-    font.flavor = None
-    font.save(str(ttf_path))
-    print(f"Saved {ttf_path} ({ttf_path.stat().st_size:,} bytes)")
-
-    font.flavor = "woff2"
-    font.save(str(woff2_path))
-    print(f"Saved {woff2_path} ({woff2_path.stat().st_size:,} bytes)")
-
-    shutil.copy2(ttf_path, DOCS_DIR / "DegenMono-Regular.ttf")
-    shutil.copy2(woff2_path, DOCS_DIR / "DegenMono-Regular.woff2")
-    shutil.copy2(base_ofl_path, ROOT / "OFL.txt")
-    shutil.copy2(base_ofl_path, DOCS_DIR / "OFL.txt")
-
-    print(
-        f"Done! Glyphs: {len(font.getGlyphOrder())}, "
-        f"COLRv0 colored glyphs: {len(color_layers)}, "
-        f"CPAL palettes: {len(palettes)} ({', '.join(name for name, _ in PALETTES_HEX)})."
-    )
+def build() -> None:
+    build_font("Degen Mono", GEIST_MONO, "Geist Mono", 400, "Regular")
+    build_font("Degen Sans", GEIST, "Geist", 400, "Regular")
+    build_font("Degen Sans", GEIST, "Geist", 700, "Bold")
+    for folder in (ROOT, DOCS_DIR):
+        shutil.copy2(fetch(*OFL), folder / "OFL.txt")
 
 
 if __name__ == "__main__":

@@ -13,7 +13,7 @@ const PALETTES = {
   bloomberg: { index: 2, name: "Bloomberg Amber" },
   solana: { index: 3, name: "Solana Neon" },
 };
-const FONTS = { geist: "Geist Mono", degen: "Degen Mono" };
+const FONTS = { geist: "Plain Geist", degen: "Degen" };
 
 // Read from the inputs, because browsers restore them on reload.
 const state = {
@@ -121,6 +121,7 @@ for (const input of $$('[data-bind="font"]')) {
 }
 for (const input of $$('[data-bind="cope"]')) input.addEventListener("change", () => setCope(input.checked));
 for (const input of $$('[data-bind="palette"]')) input.addEventListener("change", () => setPalette(input.value));
+for (const input of $$('input[name="cut"]')) input.addEventListener("change", fitAll); // the lines break elsewhere now
 $("#note-button").addEventListener("click", () => setCope(!(state.cope && state.font === "degen")));
 
 addEventListener("keydown", (event) => {
